@@ -1,16 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 interface Producto {
   readonly codigo: string;
   readonly nombre: string;
   readonly stock: number;
 }
-
-const PRODUCTOS: readonly Producto[] = [
-  { codigo: 'NB-101', nombre: 'Notebook', stock: 12 },
-  { codigo: 'MN-202', nombre: 'Monitor', stock: 8 },
-  { codigo: 'TC-303', nombre: 'Teclado', stock: 25 },
-];
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +18,7 @@ const PRODUCTOS: readonly Producto[] = [
       <table>
         <thead><tr><th>Código</th><th>Producto</th><th>Stock</th></tr></thead>
         <tbody>
-          @for (producto of productos; track producto.codigo) {
+          @for (producto of productos(); track producto.codigo) {
             <tr><td>{{ producto.codigo }}</td><td>{{ producto.nombre }}</td><td>{{ producto.stock }}</td></tr>
           }
         </tbody>
@@ -39,5 +35,9 @@ const PRODUCTOS: readonly Producto[] = [
   `,
 })
 export class ProductosHomePage {
-  readonly productos = PRODUCTOS;
+  private readonly http = inject(HttpClient);
+  readonly productos = toSignal(
+    this.http.get<readonly Producto[]>('http://localhost/api/productos'),
+    { initialValue: [] },
+  );
 }
