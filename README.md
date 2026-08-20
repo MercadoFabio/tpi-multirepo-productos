@@ -16,3 +16,6 @@ La imagen compila la app con `base-href=/productos/` para que funcione detrás d
 ```bash
 docker build -t tpi-multirepo-productos .
 ```
+
+En producción, la app consulta productos mediante el BFF compartido en
+`http://localhost:8081/api/productos`.
