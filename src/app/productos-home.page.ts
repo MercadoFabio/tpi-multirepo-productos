@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { cardClass, statusClass } from '@tpi-demo/ui-kit';
 
 interface Producto {
   readonly codigo: string;
@@ -19,7 +20,7 @@ interface Producto {
         <thead><tr><th>Código</th><th>Producto</th><th>Stock</th></tr></thead>
         <tbody>
           @for (producto of productos(); track producto.codigo) {
-            <tr><td>{{ producto.codigo }}</td><td>{{ producto.nombre }}</td><td>{{ producto.stock }}</td></tr>
+          <tr [class]="cardClass"><td>{{ producto.codigo }}</td><td>{{ producto.nombre }}</td><td [class]="statusClass(producto.stock > 0 ? 'active' : 'pending')">{{ producto.stock }}</td></tr>
           }
         </tbody>
       </table>
@@ -36,8 +37,10 @@ interface Producto {
 })
 export class ProductosHomePage {
   private readonly http = inject(HttpClient);
+  protected readonly cardClass = cardClass;
+  protected readonly statusClass = statusClass;
   readonly productos = toSignal(
-    this.http.get<readonly Producto[]>('http://localhost:8081/api/productos'),
+    this.http.get<readonly Producto[]>('/api/v1/productos'),
     { initialValue: [] },
   );
 }
