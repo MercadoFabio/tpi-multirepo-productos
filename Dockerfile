@@ -5,6 +5,7 @@ COPY tpi-ui-kit ./tpi-ui-kit
 COPY tpi-multirepo-productos ./tpi-multirepo-productos
 WORKDIR /workspace/tpi-multirepo-productos
 RUN npm ci
+RUN ln -s /workspace/tpi-multirepo-productos/node_modules /workspace/node_modules
 RUN npm run build -- --configuration production
 
 FROM node:22-alpine AS runtime
