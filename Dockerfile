@@ -8,13 +8,9 @@ RUN npm ci
 RUN ln -s /workspace/tpi-multirepo-productos/node_modules /workspace/node_modules
 RUN npm run build -- --configuration production
 
-FROM node:22-alpine AS runtime
+FROM nginx:1.27-alpine AS runtime
 
-WORKDIR /app
-ENV NODE_ENV=production
-ENV PORT=4000
-COPY --from=build /workspace/tpi-multirepo-productos/node_modules ./node_modules
-COPY --from=build /workspace/tpi-multirepo-productos/dist/tpi-multirepo-productos/browser ./browser
-COPY --from=build /workspace/tpi-multirepo-productos/dist/tpi-multirepo-productos/server ./server
-EXPOSE 4000
-CMD ["node", "server/server.mjs"]
+COPY tpi-multirepo-productos/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/tpi-multirepo-productos/dist/tpi-multirepo-productos/browser /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
